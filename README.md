@@ -85,38 +85,22 @@ sinon il retombe sur Georgia, la monospace du système et Helvetica. Les parties
 
 ## Dans tech trotter
 
-phare se construit dans Docker : le paquet doit venir d'un endroit que ce build atteint.
+phare garde une copie du fichier construit dans `src/vendor/passeport-lecture`, que son build
+Docker trouve sans rien installer. La page est `src/pages/passeport.astro`, les entrées sont dans
+`src/content/auteurs` ; ce dépôt n'en garde qu'un exemple.
 
-1. **Installer.** Une fois ce dépôt sur GitHub :
+Pour une nouvelle version : modifier `src/`, `npm run build`, `npm test`, monter la version dans
+`package.json`, puis recopier `dist/passeport-lecture.js`, et `types/index.d.ts` sous le nom
+`passeport-lecture.d.ts`, dans `src/vendor/passeport-lecture`.
 
-   ```bash
-   npm install github:Jiplay/passeport-lecture
-   ```
+## Ailleurs
 
-   `dist/` est versionné, rien n'est à construire à l'installation. Si le dépôt est privé, le
-   build Docker de phare aura besoin d'un jeton pour le cloner. En attendant, ou sans GitHub,
-   copier `dist/passeport-lecture.js` dans `public/passeport/` et le charger avec
-   `<script type="module" src="/passeport/passeport-lecture.js">`. (`npm install
-   ../passeport-lecture` marche en local mais pas dans Docker, qui ne voit pas le dossier.)
+Copier `dist/passeport-lecture.js`, ou installer le paquet depuis son dossier ou son dépôt git
+(`dist/` est versionné, rien n'est à construire) :
 
-2. **Les données.** `exemple/passeport.json` et `exemple/assets/` vont dans
-   `public/passeport/` ; c'est phare qui les tient à jour désormais, ce dépôt n'en garde qu'un
-   exemple.
-
-3. **La page**, par exemple `src/pages/passeport.astro` :
-
-   ```astro
-   <passeport-lecture src="/passeport/passeport.json"></passeport-lecture>
-   <script>
-     import 'passeport-lecture';
-   </script>
-   ```
-
-   Astro regroupe le module avec le reste ; les types déclarent la balise, `astro check` la
-   connaît. Rien à styler : les tokens de `src/styles/tokens.css` suffisent.
-
-Pour une nouvelle version : modifier `src/`, `npm run build`, `npm test`, monter la version
-dans `package.json`, pousser ; dans phare, `npm update passeport-lecture`.
+```js
+import 'passeport-lecture';
+```
 
 ## Les données
 
