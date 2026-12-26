@@ -1,4 +1,4 @@
-// passeport-lecture 0.2.0 — Un passeport de lecture en web component : une double page par auteur, un tampon par livre lu.
+// passeport-lecture 0.3.0 — Un passeport de lecture en web component : une double page par auteur, un tampon par livre lu.
 // Built from src/ by scripts/build.js; edit the sources, not this file.
 /**
  * The passport's rules, as code: nothing in a page is placed by hand. Each function here is
@@ -248,6 +248,15 @@ export function compte(/** @type {Passeport} */ p) {
 }
 
 /**
+ * Whether a page let go by the finger turns, or falls back: past a third of the way it turns, and
+ * a flick turns it from anywhere; pushed back at the end, it falls back.
+ *
+ * @param {number} part     How far it was pulled, 0 to 1.
+ * @param {number} vitesse  Of the finger as it left, in px/ms; negative when going back.
+ */
+export const tourne = (part, vitesse) => part > 0 && vitesse > -0.3 && (part > 1 / 3 || vitesse > 0.3);
+
+/**
  * <passeport-lecture> — a reading passport, as a web component with no dependency.
  *
  *   <script type="module" src="passeport-lecture.js"></script>
@@ -257,6 +266,8 @@ export function compte(/** @type {Passeport} */ p) {
  * identity page on the left, their stamps on the right, one per book read. Past three stamps only
  * the right page turns. A stamp whose book has a review opens it, in place of the stamps. Every
  * place, shape and tilt comes from regles.js.
+ *
+ * Pages turn by the buttons, the arrow keys, or a finger, which the leaf follows.
  *
  * Colours and fonts: each `--passeport-*` property wins, then the host page's own tokens of the
  * same name without the prefix (--paper, --ink, --accent, --serif…, which is how tech trotter
@@ -283,6 +294,8 @@ export function compte(/** @type {Passeport} */ p) {
 const W = 352; // a page
 const H = 500;
 const NARROW = 560; // under this, one page at a time
+const TOUR = 600; // ms, a page turned from end to end
+const SEUIL = 8; // px a finger moves before it is a swipe
 
 const esc = (/** @type {unknown} */ s) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -321,6 +334,12 @@ const CSS = /* css */ `
 .face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .back { transform: rotateY(180deg); }
 .slot { position: absolute; top: 0; width: ${W}px; height: ${H}px; border-radius: 0 8px 8px 0; }
+/* The leaf being turned, over the pages it leaves and uncovers. */
+.tour { position: absolute; top: 0; width: ${W}px; height: ${H}px; transform-origin: 0 50%; transform-style: preserve-3d; pointer-events: none; will-change: transform; }
+.feuille { height: 100%; }
+.ombre { position: absolute; inset: 0; border-radius: 4px 8px 8px 4px; background: #000; opacity: 0; }
+/* A finger moving sideways is ours; up and down, the page's. */
+.frame, .frame * { touch-action: pan-y pinch-zoom; }
 .fade { transition: opacity .2s ease; }
 .fade.out { opacity: 0; }
 .lift { box-shadow: 0 24px 40px -18px rgb(0 0 0 / .4); border-radius: inherit; }
@@ -418,8 +437,8 @@ button.place:hover .lire { text-decoration-thickness: 2px; }
 
 .ctrl { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px 22px; font: 500 10px/1 var(--pp-mono); letter-spacing: .16em; text-transform: uppercase; }
 button { min-height: 44px; padding: 0 4px; border: 0; background: none; font: inherit; letter-spacing: inherit; text-transform: inherit; color: var(--pp-muted); cursor: pointer; }
-button:hover:not(:disabled) { color: var(--pp-accent); }
-button:disabled { opacity: .4; cursor: default; }
+button:hover:not([aria-disabled='true']) { color: var(--pp-accent); }
+button[aria-disabled='true'] { opacity: .4; cursor: default; }
 button:focus-visible { outline: 1px solid var(--pp-accent); outline-offset: 3px; }
 button.box { padding: 0 16px; border: 1px solid rgb(var(--pp-rgb) / .3); color: var(--pp-ink); }
 .status { font: 400 11.5px/1.4 var(--pp-mono); letter-spacing: .08em; text-transform: none; color: var(--pp-ink); text-align: center; }
@@ -519,6 +538,9 @@ export class PasseportLecture extends Element {
   /** @type {IntersectionObserver | undefined} */ #io;
   /** @type {ResizeObserver | undefined} */ #ro;
   /** @type {number | undefined} */ #timer;
+  /** @type {{ leaf: HTMLElement, step: number, etroit: boolean, p: number, fait: boolean, raf: number } | null} the leaf in the air */ #tour = null;
+  /** @type {{ id: number, x: number, y: number, w: number, step: number, dx: number, t: number, v: number } | null} the finger on the book */ #geste = null;
+  /** @type {{ timer: number, change: () => void } | null} the fade under way */ #fondu = null;
 
   constructor() {
     super();
@@ -536,7 +558,7 @@ export class PasseportLecture extends Element {
 </div>`;
     root.addEventListener('click', (e) => {
       const b = /** @type {HTMLElement} */ (e.target).closest('button');
-      if (!b || b.disabled) return;
+      if (!b) return;
       if (b.hasAttribute('data-toggle')) this.#setOpen(!this.#open, true);
       else if (b.dataset.avis) this.#lire(Number(b.dataset.avis));
       else if (b.hasAttribute('data-retour')) this.#fermerAvis();
@@ -552,6 +574,14 @@ export class PasseportLecture extends Element {
         this.#fermerAvis();
       }
     });
+    const frame = /** @type {HTMLElement} */ (root.querySelector('.frame'));
+    frame.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' || !e.isPrimary) return;
+      this.#geste = { id: e.pointerId, x: e.clientX, y: e.clientY, w: frame.clientWidth, step: 0, dx: 0, t: e.timeStamp, v: 0 };
+    });
+    frame.addEventListener('pointermove', (e) => this.#glisser(e, frame));
+    frame.addEventListener('pointerup', (e) => this.#lacher(e, true));
+    frame.addEventListener('pointercancel', (e) => this.#lacher(e, false));
   }
 
   /** The passport, set from script instead of `src`. */
@@ -583,6 +613,7 @@ export class PasseportLecture extends Element {
     this.#io?.disconnect();
     this.#ro?.disconnect();
     clearTimeout(this.#timer);
+    this.#finir();
   }
 
   attributeChangedCallback(/** @type {string} */ name) {
@@ -619,6 +650,7 @@ export class PasseportLecture extends Element {
 
   #build() {
     if (!this.#data) return;
+    this.#finir();
     this.#planches = planches(this.#data);
     this.#avis = null;
     const want = this.getAttribute('auteur');
@@ -656,6 +688,7 @@ export class PasseportLecture extends Element {
     const width = this.clientWidth || 704;
     const narrow = width < NARROW;
     if (narrow !== this.#narrow) {
+      this.#finir();
       // keep the same author in view across the switch
       const author = this.#current()?.auteur.id;
       this.#narrow = narrow;
@@ -750,8 +783,9 @@ export class PasseportLecture extends Element {
     toggle.textContent = this.#open ? 'Fermer' : 'Ouvrir';
     toggle.setAttribute('aria-pressed', String(this.#open));
     prev.hidden = next.hidden = !this.#open;
-    prev.disabled = this.#index <= 0;
-    next.disabled = this.#index >= total - 1;
+    // Not `disabled`: at the last page the button would drop the focus, and the arrow keys with it.
+    prev.setAttribute('aria-disabled', String(this.#index <= 0));
+    next.setAttribute('aria-disabled', String(this.#index >= total - 1));
     const meme = (/** @type {number} */ d) => this.#planches[this.#index + d]?.auteur === cur?.auteur;
     /** @type {HTMLElement} */ (r.querySelector('.lprev')).textContent = this.#narrow ? 'Page' : meme(-1) ? 'Tampons précédents' : 'Auteur précédent';
     /** @type {HTMLElement} */ (r.querySelector('.lnext')).textContent = this.#narrow ? 'Page' : meme(1) ? 'Tampons suivants' : 'Auteur suivant';
@@ -772,78 +806,246 @@ export class PasseportLecture extends Element {
     clearTimeout(this.#timer);
     this.#seen = true;
     if (open === this.#open) return;
+    this.#finir();
     this.#open = open;
-    if (!open && this.#avis) {
+    if (this.#narrow) {
       this.#avis = null;
-      this.#renderRight();
-    }
-    if (this.#narrow)
-      this.#swap(() => {
-        this.#render();
-        this.#announce();
-      });
-    else {
+      const item = this.#pages()[this.#index];
+      if (this.#still() || !item) this.#render();
+      else {
+        this.#lever(open ? 1 : -1, [open ? this.#page(item.page, 'solo') : this.#cover()]);
+        this.#state(false);
+        this.#mesurer();
+        this.#tourner(1);
+      }
+    } else {
+      if (!open && this.#avis) {
+        this.#avis = null;
+        this.#renderRight();
+      }
       this.#state(user);
-      this.#announce();
     }
+    this.#announce();
   }
 
   #go(/** @type {number} */ step) {
     if (!this.#open) return;
-    const to = this.#index + step;
-    if (to < 0 || to >= this.#total()) return;
-    // The author's page stays still while their stamps turn.
-    const droite = !this.#narrow && this.#planches[to].auteur === this.#planches[this.#index].auteur;
     const dedans = !!this.shadowRoot?.activeElement?.closest('.book');
-    this.#swap(() => {
-      this.#index = to;
+    this.#finir();
+    if (!this.#existe(step)) return;
+    if (this.#still()) {
+      this.#index += step;
       this.#avis = null;
-      if (droite) this.#renderRight();
-      else this.#render();
+      this.#render();
       this.#announce();
-      if (dedans) this.#focus(`[data-go="${step}"]:not(:disabled), [data-go]:not(:disabled)`);
-    }, droite);
+    } else {
+      this.#lever(step, this.#neuves(step));
+      this.#passer(step);
+    }
+    if (dedans) this.#focus(`[data-go="${step}"]`);
+  }
+
+  #still() {
+    return matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+
+  #existe(/** @type {number} */ step) {
+    const to = this.#index + step;
+    return to >= 0 && to < this.#total();
+  }
+
+  /** The pages `step` away, drawn: the one page when narrow, else the left and the right. */
+  #neuves(/** @type {number} */ step) {
+    const to = this.#index + step;
+    if (this.#narrow) return [this.#page(this.#pages()[to].page, 'solo', null)];
+    const [l, r] = this.#planches[to].pages;
+    return [this.#page(l, 'l', null), this.#page(r, 'r', null)];
+  }
+
+  /** Takes a leaf up, still flat: what it shows moves onto it, what it uncovers is put below. */
+  #lever(/** @type {number} */ step, /** @type {string[]} */ neuves) {
+    const book = /** @type {HTMLElement} */ (this.shadowRoot?.querySelector('.book'));
+    const slot = /** @type {HTMLElement} */ (book.querySelector('.slot'));
+    const leaf = document.createElement('div');
+    leaf.className = 'tour';
+    leaf.inert = true;
+    leaf.style.left = this.#narrow ? '0' : `${W}px`;
+    leaf.innerHTML = `<div class="face"><div class="feuille recto"></div><div class="ombre"></div></div>
+<div class="face" style="transform:rotateY(180deg)"><div class="feuille verso"></div><div class="ombre"></div></div>`;
+    const recto = /** @type {HTMLElement} */ (leaf.querySelector('.recto'));
+    const verso = /** @type {HTMLElement} */ (leaf.querySelector('.verso'));
+    const droite = neuves[neuves.length - 1];
+    if (step > 0) {
+      recto.append(...slot.childNodes);
+      slot.innerHTML = droite;
+      if (!this.#narrow) verso.innerHTML = neuves[0];
+    } else {
+      recto.innerHTML = droite;
+      if (!this.#narrow) {
+        const dos = /** @type {HTMLElement} */ (book.querySelector('.face.back'));
+        verso.append(...dos.childNodes);
+        dos.innerHTML = neuves[0];
+      }
+    }
+    this.#tour = { leaf, step, etroit: this.#narrow, p: 0, fait: false, raf: 0 };
+    this.#pencher(0);
+    book.append(leaf);
+  }
+
+  /** The leaf at `p` of its turn, 0 to 1. Alone, a page is gone once on edge. */
+  #pencher(/** @type {number} */ p) {
+    const t = this.#tour;
+    if (!t) return;
+    t.p = p;
+    const a = (t.step > 0 ? p : 1 - p) * (t.etroit ? 92 : 180);
+    t.leaf.style.transform = `translateZ(.5px) rotateY(${-a}deg)`;
+    t.leaf.querySelectorAll('.ombre').forEach((o) => {
+      /** @type {HTMLElement} */ (o).style.opacity = String(Math.sin((a * Math.PI) / 180) * 0.22);
+    });
+  }
+
+  /** The passport is at its new page as soon as the leaf leaves; the leaf catches up. */
+  #passer(/** @type {number} */ step) {
+    this.#index += step;
+    this.#avis = null;
+    this.#state(false);
+    this.#mesurer();
+    this.#announce();
+    this.#tourner(1);
+  }
+
+  /** Lets the leaf go on to 1, or fall back to 0, from where it is. */
+  #tourner(/** @type {0 | 1} */ vers) {
+    const t = this.#tour;
+    if (!t) return;
+    t.fait = vers === 1;
+    const de = t.p;
+    const ms = Math.max(160, TOUR * Math.abs(vers - de));
+    // From rest it gathers speed; from a finger it already has some.
+    const ease = de === 0 ? (/** @type {number} */ x) => (x < 0.5 ? 2 * x * x : 1 - 2 * (1 - x) ** 2) : (/** @type {number} */ x) => 1 - (1 - x) ** 2;
+    /** @type {number | undefined} */ let debut;
+    const pas = (/** @type {number} */ now) => {
+      debut ??= now;
+      const x = Math.min(1, (now - debut) / ms);
+      this.#pencher(de + (vers - de) * ease(x));
+      if (x < 1) t.raf = requestAnimationFrame(pas);
+      else this.#finir();
+    };
+    t.raf = requestAnimationFrame(pas);
+  }
+
+  /** Ends at once what is moving, so that the next gesture starts from pages lying flat. */
+  #finir() {
+    const f = this.#fondu;
+    if (f) {
+      this.#fondu = null;
+      clearTimeout(f.timer);
+      f.change();
+    }
+    const t = this.#tour;
+    if (!t) return;
+    this.#tour = null;
+    cancelAnimationFrame(t.raf);
+    const book = /** @type {HTMLElement} */ (this.shadowRoot?.querySelector('.book'));
+    const poser = (/** @type {string} */ face, /** @type {string} */ place) =>
+      book.querySelector(place)?.replaceChildren(.../** @type {HTMLElement} */ (t.leaf.querySelector(face)).childNodes);
+    // Turned, it lies on the left; turned back, or fallen back, on the right.
+    if (t.step > 0 !== t.fait) poser('.recto', '.slot');
+    else if (!t.etroit) poser('.verso', '.face.back');
+    t.leaf.remove();
+  }
+
+  /** The finger moves: past a few pixels sideways, it holds the leaf. */
+  #glisser(/** @type {PointerEvent} */ e, /** @type {HTMLElement} */ frame) {
+    const g = this.#geste;
+    if (!g || e.pointerId !== g.id) return;
+    const dx = e.clientX - g.x;
+    if (!g.step) {
+      const dy = Math.abs(e.clientY - g.y);
+      if (Math.max(Math.abs(dx), dy) < SEUIL) return;
+      if (dy > Math.abs(dx)) {
+        this.#geste = null;
+        return;
+      }
+      g.step = dx < 0 ? 1 : -1;
+      frame.setPointerCapture(g.id); // the page under the finger is about to move
+      this.#finir();
+      if (this.#open && !this.#still() && this.#existe(g.step)) {
+        // The focus can't stay on a leaf in the air, and the keyboard needs it in the passport.
+        if (this.shadowRoot?.activeElement?.closest('.book')) this.#focus(`[data-go="${g.step}"]`);
+        this.#lever(g.step, this.#neuves(g.step));
+      }
+    }
+    const dt = e.timeStamp - g.t;
+    if (dt > 0) g.v = (-g.step * (dx - g.dx)) / dt;
+    g.dx = dx;
+    g.t = e.timeStamp;
+    if (this.#tour && !this.#tour.raf) this.#pencher(this.#part(g));
+  }
+
+  /** How far the finger has pulled the leaf, 0 to 1. */
+  #part(/** @type {{ step: number, dx: number, w: number }} */ g) {
+    return Math.min(1, Math.max(0, (-g.step * g.dx - SEUIL) / g.w));
+  }
+
+  #lacher(/** @type {PointerEvent} */ e, /** @type {boolean} */ leve) {
+    const g = this.#geste;
+    if (!g || e.pointerId !== g.id) return;
+    this.#geste = null;
+    if (!g.step) return;
+    const oui = leve && tourne(this.#part(g), e.timeStamp - g.t > 100 ? 0 : g.v);
+    if (this.#tour && !this.#tour.raf) {
+      if (oui) this.#passer(g.step);
+      else this.#tourner(0);
+    } else if (oui && !this.#open && g.step > 0) this.#setOpen(true, true);
+    else if (oui && this.#still()) this.#go(g.step);
   }
 
   /** Opens the review of the k-th stamp of the page shown. */
   #lire(/** @type {number} */ k) {
+    this.#finir();
     const page = this.#narrow ? this.#pages()[this.#index].page : this.#planches[this.#index].pages[1];
     if (page.kind !== 'tampons') return;
     this.#swap(() => {
       this.#avis = page.livres[k];
       this.#renderRight();
       this.#focus('[data-retour]');
-    }, true);
+    });
   }
 
   #fermerAvis() {
+    this.#finir();
     const page = this.#narrow ? this.#pages()[this.#index].page : this.#planches[this.#index].pages[1];
     const k = page.kind === 'tampons' && this.#avis ? page.livres.indexOf(this.#avis) : 0;
     this.#swap(() => {
       this.#avis = null;
       this.#renderRight();
       this.#focus(`[data-avis="${k}"]`);
-    }, true);
+    });
   }
 
   #focus(/** @type {string} */ selector) {
     /** @type {HTMLElement | null | undefined} */ (this.shadowRoot?.querySelector(selector))?.focus({ preventScroll: true });
   }
 
-  /** A short fade while the pages change; none when motion is reduced. */
-  #swap(/** @type {() => void} */ change, droite = false) {
+  /** A short fade while a review takes the place of the stamps; none when motion is reduced. */
+  #swap(/** @type {() => void} */ change) {
     const r = /** @type {ShadowRoot} */ (this.shadowRoot);
-    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const quoi = droite && !this.#narrow ? '.fade.right' : '.fade';
+    const quoi = this.#narrow ? '.fade' : '.fade.right';
     const pages = [...r.querySelectorAll(quoi)];
-    if (still || !pages.length) return change();
+    if (this.#still() || !pages.length) return change();
     pages.forEach((p) => p.classList.add('out'));
-    setTimeout(() => {
+    const fin = () => {
       change();
       const fresh = [...r.querySelectorAll(quoi)];
       fresh.forEach((p) => p.classList.add('out'));
       requestAnimationFrame(() => requestAnimationFrame(() => fresh.forEach((p) => p.classList.remove('out'))));
+    };
+    const timer = window.setTimeout(() => {
+      this.#fondu = null;
+      fin();
     }, 200);
+    this.#fondu = { timer, change: fin };
   }
 
   #announce() {
@@ -871,17 +1073,17 @@ export class PasseportLecture extends Element {
 </div></div>`;
   }
 
-  #page(/** @type {Page} */ page, /** @type {'l' | 'r' | 'solo'} */ side) {
+  #page(/** @type {Page} */ page, /** @type {'l' | 'r' | 'solo'} */ side, avis = this.#avis) {
     const { prenom, nom } = page.auteur;
     let body, wm, label;
     if (page.kind === 'identite') {
       body = this.#identite(page.auteur, page.rang);
       wm = page.auteur.photo;
       label = `Page d’identité de ${prenom} ${nom}`;
-    } else if (this.#avis) {
-      body = this.#pageAvis(page.auteur, this.#avis);
-      wm = this.#avis.photo;
-      label = `Avis sur ${this.#avis.titre}`;
+    } else if (avis) {
+      body = this.#pageAvis(page.auteur, avis);
+      wm = avis.photo;
+      label = `Avis sur ${avis.titre}`;
     } else {
       body = this.#tampons(page);
       wm = [...page.livres].reverse().find((l) => l.photo)?.photo;

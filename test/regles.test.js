@@ -11,6 +11,7 @@ import {
   roman,
   sceau,
   tilt,
+  tourne,
   townCode,
 } from '../src/regles.js';
 
@@ -79,4 +80,12 @@ test('past three stamps, only the right page turns: the author stays on the left
 test('the counts on the cover', () => {
   assert.equal(compte(exemple), '6 auteurs · 11 tampons · 1 livre en cours');
   assert.equal(enCours(exemple).livre.titre, 'Chronique japonaise');
+});
+
+test('a page let go turns past a third, or on a flick, and falls back when pushed back', () => {
+  assert.equal(tourne(0.5, 0), true);
+  assert.equal(tourne(0.2, 0), false);
+  assert.equal(tourne(0.05, 0.8), true);
+  assert.equal(tourne(0.6, -0.8), false);
+  assert.equal(tourne(0, 0.8), false);
 });

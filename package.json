@@ -1,6 +1,6 @@
 {
   "name": "passeport-lecture",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Un passeport de lecture en web component : une double page par auteur, un tampon par livre lu.",
   "license": "MIT",
   "type": "module",

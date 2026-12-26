@@ -159,6 +159,10 @@ Le type complet est `Passeport` dans `types/index.d.ts`.
 - **Inclinaison.** Le n-ième tampon d'une page tourne de −5°, 4°, −2°, 6°, −3° puis 2°.
 - **Mise en page.** Trois tampons par page, à 90 %. Au-delà, seule la page de droite
   tourne : l'auteur reste à gauche. Sous 560 px de large, une page à la fois.
+- **Tourner.** Boutons, flèches du clavier, ou le doigt : la feuille le suit, et se tourne si on
+  la lâche passé un tiers ou d'un geste vif, sinon elle retombe. 0,6 s d'un bout à l'autre ; un
+  geste pendant qu'une page tourne la pose d'abord. `prefers-reduced-motion` change la page
+  d'un coup, le glissement du doigt compris.
 - **Avis.** Il prend la page de droite, l'auteur reste à gauche. Échap ou « Retour aux tampons »
   le referme. Sans avis, le tampon ne se clique pas.
 - **Photos.** En noir et blanc, à 10 %, fondues vers le papier.

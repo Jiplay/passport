@@ -245,3 +245,12 @@ export function compte(/** @type {Passeport} */ p) {
     .filter(Boolean)
     .join(' · ');
 }
+
+/**
+ * Whether a page let go by the finger turns, or falls back: past a third of the way it turns, and
+ * a flick turns it from anywhere; pushed back at the end, it falls back.
+ *
+ * @param {number} part     How far it was pulled, 0 to 1.
+ * @param {number} vitesse  Of the finger as it left, in px/ms; negative when going back.
+ */
+export const tourne = (part, vitesse) => part > 0 && vitesse > -0.3 && (part > 1 / 3 || vitesse > 0.3);
