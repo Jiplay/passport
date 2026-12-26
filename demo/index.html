@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Passeport de lecture — démo</title>
+<!-- tech trotter loads these with fontsource; the demo takes them from Google Fonts. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;1,6..96,400&family=IBM+Plex+Mono:wght@400;500&family=Work+Sans:wght@400&display=swap">
+<!-- A copy of tech trotter's src/styles/tokens.css: the component reads these variables. -->
+<link rel="stylesheet" href="./phare-tokens.css">
+<style>
+  body { margin: 0; background: var(--paper); color: var(--ink); font: var(--t-body); }
+  header { display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 20px var(--gutter); border-bottom: var(--rule); }
+  .logo { font: var(--t-logo); color: var(--ink); text-decoration: none; }
+  .nuit { min-height: 44px; border: 0; background: none; font: var(--t-mono); letter-spacing: var(--ls-status); text-transform: uppercase; color: var(--muted); cursor: pointer; }
+  main { max-width: var(--content); margin: 0 auto; padding: 52px var(--gutter) 64px; display: flex; flex-direction: column; gap: 40px; }
+  .titre { display: flex; flex-direction: column; gap: 14px; padding-bottom: 20px; border-bottom: var(--rule-strong); }
+  .kicker { margin: 0; font: var(--t-mono-strong); letter-spacing: var(--ls-kicker); text-transform: uppercase; color: var(--accent); }
+  h1 { margin: 0; font: var(--t-h1-fluid); letter-spacing: var(--ls-title); }
+  .tip { margin: 0; font: var(--t-caption); letter-spacing: var(--ls-caption); text-transform: uppercase; color: var(--muted); text-align: center; }
+</style>
+<script type="module" src="../dist/passeport-lecture.js"></script>
+</head>
+<body>
+<header>
+  <a class="logo" href="#">tech trotter</a>
+  <button class="nuit" type="button" aria-pressed="false">Nuit</button>
+</header>
+<main>
+  <div class="titre">
+    <p class="kicker">Démo du composant</p>
+    <h1>Le passeport <em>de lecture</em></h1>
+  </div>
+  <passeport-lecture src="../exemple/passeport.json"></passeport-lecture>
+  <p class="tip"><a href="ailleurs.html" style="color:inherit">Le même composant hors de tech trotter</a> · Flèches gauche et droite pour tourner les pages · livres réels, lieux et dates d’exemple</p>
+</main>
+<script>
+  const b = document.querySelector('.nuit');
+  b.addEventListener('click', () => {
+    const dark = document.documentElement.dataset.theme !== 'dark';
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    b.setAttribute('aria-pressed', String(dark));
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Passeport de lecture — ailleurs</title>
+<!-- No tech trotter tokens here: the passport takes its colours from --passeport-* alone,
+     its data from the JSON inside it, and the fonts fall back to Georgia and the system mono. -->
+<style>
+  body { margin: 0; padding: 48px 24px; background: #e9eef0; color: #14232b; font: 16px/1.5 system-ui, sans-serif; }
+  h1 { margin: 0 0 32px; text-align: center; font: 600 22px/1.2 system-ui, sans-serif; }
+  passeport-lecture {
+    --passeport-surface: #fdfdfb;
+    --passeport-ink: #14232b;
+    --passeport-ink-rgb: 20 35 43;
+    --passeport-ink-soft: #3c4c55;
+    --passeport-muted: #5d6c74;
+    --passeport-accent: #b0302a;
+    --passeport-hatch-a: #e4e9eb;
+    --passeport-hatch-b: #eef2f3;
+    --passeport-couverture: #1d3a4a;
+    --passeport-dorure: #d9b45a;
+  }
+  p { text-align: center; color: #5d6c74; font-size: 14px; }
+  a { color: inherit; }
+</style>
+<script type="module" src="../dist/passeport-lecture.js"></script>
+</head>
+<body>
+<h1>Mes lectures</h1>
+<passeport-lecture titre="Bibliothèque de Camille">
+  <script type="application/json">
+    {
+      "numero": "007",
+      "annee": 2027,
+      "emetteur": "CAM",
+      "auteurs": [
+        {
+          "id": "le-guin", "prenom": "Ursula K.", "nom": "Le Guin",
+          "ville": "Portland", "continent": "Amérique", "lon": -122.68, "lat": 45.52,
+          "naissance": 1929, "mort": 2018, "langue": "Anglais",
+          "livres": [
+            { "titre": "La Main gauche de la nuit", "genre": "sf", "etat": "lu", "lieu": "Lyon", "date": "2027-01-14" },
+            { "titre": "Les Dépossédés", "genre": "sf", "etat": "cours", "lieu": "Lyon", "date": "2027-02-02" }
+          ]
+        },
+        {
+          "id": "christie", "prenom": "Agatha", "nom": "Christie",
+          "ville": "Torquay", "continent": "Europe", "lon": -3.53, "lat": 50.46,
+          "naissance": 1890, "mort": 1976, "langue": "Anglais",
+          "livres": [
+            { "titre": "Mort sur le Nil", "genre": "polar", "etat": "lu", "lieu": "Annecy", "date": "2027-01-03" }
+          ]
+        }
+      ]
+    }
+  </script>
+</passeport-lecture>
+<p><a href="./">Retour à la démo tech trotter</a></p>
+</body>
+</html>

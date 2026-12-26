@@ -1,0 +1,296 @@
+{
+  "titre": "tech trotter",
+  "emetteur": "TTR",
+  "numero": "001",
+  "annee": 2026,
+  "auteurs": [
+    {
+      "id": "bouvier",
+      "prenom": "Nicolas",
+      "nom": "Bouvier",
+      "ville": "Genève",
+      "continent": "Europe",
+      "lon": 6.14,
+      "lat": 46.2,
+      "naissance": 1929,
+      "mort": 1998,
+      "langue": "Français",
+      "photo": "assets/geneve-rhone-1870.jpg",
+      "note": "Le livre qui a donné l’idée du voyage.",
+      "bio": "Parti de Genève en 1953 dans une Fiat Topolino, il retrouve le peintre Thierry Vernet à Belgrade et roule avec lui jusqu’en Afghanistan, puis continue seul vers Ceylan et le Japon. Peu de livres, longuement écrits.",
+      "faits": [
+        {
+          "nom": "Métier",
+          "valeur": "Iconographe"
+        },
+        {
+          "nom": "Sur la route",
+          "valeur": "1953–1956"
+        }
+      ],
+      "livres": [
+        {
+          "titre": "L’Usage du monde",
+          "annee": 1963,
+          "genre": "voyage",
+          "etat": "lu",
+          "lieu": "Istanbul",
+          "date": "2026-10-19",
+          "jour": 240,
+          "avis": {
+            "citation": "[Exemple : une phrase du livre que tu veux garder.]",
+            "texte": "[Exemple d’avis, à remplacer.] Ici, ce que le livre t’a fait, en six cents signes environ : où tu l’as ouvert, ce qui t’a retenu, ce que tu en gardes une fois refermé.\n\nUn deuxième paragraphe tient aussi. On peut y dire à qui le conseiller, ou pourquoi l’abandonner à mi-chemin ; ce qu’il change au voyage en cours, ou ce que le voyage change à sa lecture.\n\nSi tu as davantage à écrire, l’avis complet peut vivre sur le site, avec un lien en bas de cette page."
+          }
+        },
+        {
+          "titre": "Le Poisson-scorpion",
+          "annee": 1981,
+          "genre": "voyage",
+          "etat": "lu",
+          "lieu": "Kandy",
+          "date": "2026-11-11",
+          "jour": 263,
+          "decor": "Galle, Ceylan",
+          "photo": "assets/ceylan-plage-1890.jpg"
+        },
+        {
+          "titre": "Chronique japonaise",
+          "annee": 1975,
+          "genre": "histoire",
+          "etat": "cours",
+          "lieu": "Kyoto",
+          "date": "2026-12-02",
+          "jour": 284,
+          "decor": "Japon"
+        }
+      ]
+    },
+    {
+      "id": "maillart",
+      "prenom": "Ella",
+      "nom": "Maillart",
+      "ville": "Genève",
+      "continent": "Europe",
+      "lon": 6.14,
+      "lat": 46.2,
+      "naissance": 1903,
+      "mort": 1997,
+      "langue": "Français",
+      "photo": "assets/geneve-rhone-1870.jpg",
+      "bio": "Navigatrice et skieuse, elle part pour Moscou en 1930, puis traverse la Chine de Pékin au Cachemire avec Peter Fleming. En 1939, elle prend la route de Kaboul en Ford avec Annemarie Schwarzenbach.",
+      "faits": [
+        {
+          "nom": "Sport",
+          "valeur": "Voile, JO de 1924"
+        },
+        {
+          "nom": "Pékin–Cachemire",
+          "valeur": "1935"
+        }
+      ],
+      "livres": [
+        {
+          "titre": "Oasis interdites",
+          "annee": 1937,
+          "genre": "voyage",
+          "etat": "lu",
+          "lieu": "Téhéran",
+          "date": "2026-10-28",
+          "jour": 249
+        },
+        {
+          "titre": "La Voie cruelle",
+          "annee": 1947,
+          "genre": "voyage",
+          "etat": "alire"
+        }
+      ]
+    },
+    {
+      "id": "murakami",
+      "prenom": "Haruki",
+      "nom": "Murakami",
+      "ville": "Tokyo",
+      "continent": "Asie",
+      "lon": 139.69,
+      "lat": 35.69,
+      "naissance": 1949,
+      "langue": "Japonais",
+      "photo": "assets/tokyo-nichigeki-1952.jpg",
+      "bio": "Il tient un club de jazz à Tokyo quand il se met à écrire, à la fin des années 1970. Ses romans font glisser un quotidien ordinaire vers l’étrange. Il court des marathons et traduit des auteurs américains.",
+      "faits": [
+        {
+          "nom": "Né à",
+          "valeur": "Kyoto"
+        },
+        {
+          "nom": "Avant d’écrire",
+          "valeur": "Club de jazz"
+        }
+      ],
+      "livres": [
+        {
+          "titre": "Kafka sur le rivage",
+          "annee": 2002,
+          "genre": "roman",
+          "etat": "lu",
+          "lieu": "Kandy",
+          "date": "2026-11-05",
+          "jour": 257
+        },
+        {
+          "titre": "La Ballade de l’impossible",
+          "annee": 1987,
+          "genre": "roman",
+          "etat": "lu",
+          "lieu": "Bangkok",
+          "date": "2026-11-18",
+          "jour": 270
+        },
+        {
+          "titre": "1Q84",
+          "annee": 2009,
+          "genre": "roman",
+          "etat": "lu",
+          "lieu": "Osaka",
+          "date": "2026-11-28",
+          "jour": 280,
+          "decor": "Tokyo"
+        },
+        {
+          "titre": "Le Meurtre du Commandeur",
+          "annee": 2017,
+          "genre": "roman",
+          "etat": "alire"
+        }
+      ]
+    },
+    {
+      "id": "ernaux",
+      "prenom": "Annie",
+      "nom": "Ernaux",
+      "ville": "Lillebonne",
+      "continent": "Europe",
+      "lon": 0.54,
+      "lat": 49.5,
+      "naissance": 1940,
+      "langue": "Français",
+      "photo": "assets/lillebonne-theatre-1893.jpg",
+      "bio": "Née à Lillebonne, elle grandit à Yvetot, dans le café-épicerie de ses parents. Professeure de lettres, elle écrit sa vie comme celle d’une époque, dans une langue volontairement plate.",
+      "faits": [
+        {
+          "nom": "Nobel",
+          "valeur": "2022"
+        },
+        {
+          "nom": "Renaudot",
+          "valeur": "La Place, 1984"
+        }
+      ],
+      "livres": [
+        {
+          "titre": "Les Années",
+          "annee": 2008,
+          "genre": "memoires",
+          "etat": "lu",
+          "lieu": "Lisbonne",
+          "date": "2026-06-02",
+          "jour": 101
+        },
+        {
+          "titre": "La Place",
+          "annee": 1983,
+          "genre": "memoires",
+          "etat": "lu",
+          "lieu": "Porto",
+          "date": "2026-06-09",
+          "jour": 108
+        }
+      ]
+    },
+    {
+      "id": "adichie",
+      "prenom": "Chimamanda Ngozi",
+      "nom": "Adichie",
+      "ville": "Enugu",
+      "continent": "Afrique",
+      "lon": 7.5,
+      "lat": 6.45,
+      "naissance": 1977,
+      "langue": "Anglais",
+      "photo": "assets/enugu-collines-2006.jpg",
+      "bio": "Née à Enugu, elle grandit à Nsukka, sur le campus où travaillent ses parents, et part étudier aux États-Unis à dix-neuf ans. Elle écrit la guerre du Biafra, l’exil et ce que veut dire être noire en Amérique.",
+      "faits": [
+        {
+          "nom": "A grandi à",
+          "valeur": "Nsukka"
+        },
+        {
+          "nom": "Orange Prize",
+          "valeur": "2007"
+        }
+      ],
+      "livres": [
+        {
+          "titre": "Americanah",
+          "annee": 2013,
+          "genre": "roman",
+          "etat": "lu",
+          "lieu": "Bombay",
+          "date": "2026-10-30",
+          "jour": 251
+        },
+        {
+          "titre": "L’autre moitié du soleil",
+          "annee": 2006,
+          "genre": "roman",
+          "etat": "alire"
+        }
+      ]
+    },
+    {
+      "id": "bolano",
+      "prenom": "Roberto",
+      "nom": "Bolaño",
+      "ville": "Santiago",
+      "continent": "Amérique",
+      "lon": -70.67,
+      "lat": -33.45,
+      "naissance": 1953,
+      "mort": 2003,
+      "langue": "Espagnol",
+      "photo": "assets/santiago-delicias-1933.jpg",
+      "bio": "Il quitte le Chili adolescent pour Mexico, où il fonde l’infraréalisme avec des amis poètes, puis s’installe en Catalogne. 2666, son dernier roman, paraît un an après sa mort.",
+      "faits": [
+        {
+          "nom": "Mort à",
+          "valeur": "Barcelone"
+        },
+        {
+          "nom": "Rómulo Gallegos",
+          "valeur": "1999"
+        }
+      ],
+      "livres": [
+        {
+          "titre": "2666",
+          "annee": 2004,
+          "genre": "roman",
+          "etat": "lu",
+          "lieu": "Tbilissi",
+          "date": "2026-09-08",
+          "jour": 199
+        },
+        {
+          "titre": "Les Détectives sauvages",
+          "annee": 1998,
+          "genre": "roman",
+          "etat": "lu",
+          "lieu": "Bakou",
+          "date": "2026-09-20",
+          "jour": 211
+        }
+      ]
+    }
+  ]
+}

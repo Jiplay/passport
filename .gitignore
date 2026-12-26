@@ -1,0 +1,5 @@
+node_modules/
+.DS_Store
+.claude/
+# A copy of the tech trotter design system, brought over with the session: not part of the package.
+ds/

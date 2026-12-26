@@ -1,0 +1,40 @@
+{
+  "name": "passeport-lecture",
+  "version": "0.2.0",
+  "description": "Un passeport de lecture en web component : une double page par auteur, un tampon par livre lu.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/passeport-lecture.js",
+  "module": "./dist/passeport-lecture.js",
+  "types": "./types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "default": "./dist/passeport-lecture.js"
+    },
+    "./classe": {
+      "types": "./types/classe.d.ts",
+      "default": "./src/classe.js"
+    },
+    "./src/*": "./src/*",
+    "./package.json": "./package.json"
+  },
+  "sideEffects": [
+    "./dist/passeport-lecture.js",
+    "./src/index.js"
+  ],
+  "files": [
+    "dist",
+    "src",
+    "types"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node scripts/build.js",
+    "test": "node --test \"test/*.test.js\" && node scripts/build.js --check",
+    "serve": "node scripts/serve.js",
+    "prepare": "node scripts/build.js"
+  }
+}

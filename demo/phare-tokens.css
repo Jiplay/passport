@@ -1,0 +1,193 @@
+/* Design tokens — « lumière du jour », values from design/suivi/README.md, « Design Tokens ». */
+:root {
+  /* Grounds: hierarchy through value, never shadows */
+  --paper: #f2ece1; /* page */
+  --surface: #fbf8f2; /* today's cell, fixed bars, fields */
+  --hatch-a: #e7e0d3; /* photo placeholder stripes, 135° */
+  --hatch-b: #eee8de;
+  --land: #e2d9c9; /* map land, avatars */
+  --sea: #eceadf; /* map sea: a shade off the paper, greyer than the land */
+
+  /* Ink */
+  --ink: #1c1915; /* text, solid buttons, the route travelled */
+  --ink-body: #2e2a25; /* long text */
+  --ink-lede: #3d3832; /* chapeau */
+  --ink-soft: #4f4941; /* secondary text */
+  --muted: #6b645a; /* meta, ≈ 5:1 on the paper */
+
+  /* Channels, for the translucent shades of the same colours: rgb(var(--ink-rgb) / 0.14) */
+  --ink-rgb: 28 25 21;
+  --paper-rgb: 242 236 225;
+  --surface-rgb: 251 248 242;
+  --accent-rgb: 169 76 20;
+
+  /* The signal */
+  --accent: #a94c14; /* dated meta, live, active */
+  --accent-on-ink: #e08a4a; /* the lit square on a dark button */
+
+  /* Scrims under a lightbox or a crop: dark in both themes */
+  --scrim-rgb: 28 25 21;
+  /* On a scrim (the opening screen): its text, and its lit square */
+  --on-scrim: #f2ece1;
+  --on-scrim-accent: #e08a4a;
+
+  /* The carnet (DESIGN.md, « Le carnet »): the dots of its paper, the tape on what is pasted */
+  --dot: rgb(var(--ink-rgb) / 0.13);
+  --tape: rgb(226 217 201 / 0.9);
+
+  /* Rules */
+  --rule: 1px solid rgb(var(--ink-rgb) / 0.14);
+  --rule-strong: 1px solid rgb(var(--ink-rgb) / 0.18); /* the réglette */
+  --rule-soft: 1px solid rgb(var(--ink-rgb) / 0.08); /* inside a block */
+  --rule-field: 1px solid rgb(var(--ink-rgb) / 0.3); /* fields, outlined buttons */
+  --line-field: rgb(var(--ink-rgb) / 0.3);
+
+  color-scheme: light dark;
+
+  /* Type families — three, no others */
+  --serif: 'Bodoni Moda Variable', 'Bodoni Moda', Georgia, serif;
+  --sans: 'Work Sans', Helvetica, sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  /*
+   * The type scale (DESIGN.md, « Échelle »): every `font:` of the site is one of these. Serif
+   * for what moves (titles, towns, numbers), sans for what is read, mono for what is fixed —
+   * never under 10px. `-phone` is the size under 900px.
+   */
+  --t-display: 400 clamp(44px, 6.5vw, 84px) / 0.92 var(--serif);
+  --t-display-phone: 400 44px/0.95 var(--serif);
+  --t-h1: 400 64px/0.98 var(--serif);
+  --t-h1-fluid: 400 clamp(36px, 5vw, 64px) / 0.98 var(--serif);
+  --t-h1-phone: 400 44px/1 var(--serif);
+  --t-h1-day-phone: 400 36px/1 var(--serif);
+  --t-numeral: 400 44px/1 var(--serif);
+  --t-h2: 400 30px/1.1 var(--serif);
+  --t-h2-phone: 400 24px/1.1 var(--serif);
+  --t-quote: italic 400 26px/1.4 var(--serif);
+  --t-note: italic 400 17px/1.35 var(--serif); /* the carnet's margin note, an objective */
+  --t-h3: 400 23px/1.15 var(--serif);
+  --t-h4: 400 20px/1.15 var(--serif);
+  --t-name: 400 17px/1.2 var(--serif);
+  --t-name-s: 400 15px/1.2 var(--serif);
+  --t-logo: italic 400 22px/1 var(--serif);
+  --t-logo-s: italic 400 20px/1 var(--serif);
+
+  --t-prose: 400 17px/1.8 var(--sans);
+  --t-prose-phone: 400 16px/1.75 var(--sans);
+  /* La lettre (DESIGN.md): the text typed on its sheet, in the mono, in sentence case. */
+  --t-typed: 400 15px/1.9 var(--mono);
+  --t-typed-phone: 400 14px/1.85 var(--mono);
+  --t-lede: 400 16px/1.7 var(--sans);
+  --t-body: 400 15px/1.6 var(--sans);
+  --t-body-s: 400 14px/1.65 var(--sans);
+  --t-small: 400 13px/1.6 var(--sans);
+
+  --t-mono: 400 10px/1 var(--mono); /* nav, status, meta on one line */
+  --t-mono-strong: 500 10px/1 var(--mono); /* kicker, label, buttons */
+  --t-caption: 400 10px/1.6 var(--mono); /* captions, meta that wraps */
+  --t-data: 400 10.5px/1.4 var(--mono); /* a fiche's values, coordinates */
+  --t-row: 400 11.5px/1.4 var(--mono); /* a registre line */
+  --t-button-l: 500 11px/1 var(--mono); /* the big J'allume */
+
+  /* The livre photo's print (DESIGN.md « Le livre photo »): its own type, a page 170 px wide. */
+  --t-livre-cover: italic 400 30px/1 var(--serif);
+  --t-livre-title: italic 400 28px/1 var(--serif);
+  --t-livre-sub: italic 400 12px/1.4 var(--serif);
+  --t-livre-caption: italic 400 12px/1.1 var(--serif);
+  --t-livre-folio: 400 10px/1 var(--serif);
+
+  /* Letter-spacing of mono capitals, by role; the serif only ever tightens. */
+  --ls-data: 0.08em;
+  --ls-caption: 0.12em;
+  --ls-status: 0.14em;
+  --ls-nav: 0.16em;
+  --ls-label: 0.18em;
+  --ls-kicker: 0.2em;
+  --ls-title: -0.01em;
+  --ls-display: -0.015em;
+
+  /* 1200px of content between 40px gutters */
+  --content: 1280px;
+  --gutter: 40px;
+}
+
+/*
+ * « La nuit » — the site's first palette (design/README.md, « Design Tokens »), taken when
+ * the reader's system is dark, or when the reader chose it (the « Nuit » button,
+ * ThemeToggle.astro, sets <html data-theme>). Same roles, same hierarchy through value: the
+ * surface is a step lighter than the page, the ink is warm paper. The two blocks below are
+ * the same palette, and tests/unit/tokens.test.ts keeps them so.
+ */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --paper: #0d0c0b;
+    --surface: #161411;
+    --hatch-a: #141210;
+    --hatch-b: #0b0a09;
+    --land: #1f1b17;
+    --sea: #0f100e;
+
+    --ink: #ede6d8;
+    --ink-body: #d3ccbf;
+    --ink-lede: #c4bdb0;
+    --ink-soft: #a9a296;
+    --muted: #8f887c; /* ≈ 5.5:1 on the night */
+
+    --ink-rgb: 237 230 216;
+    --paper-rgb: 13 12 11;
+    --surface-rgb: 22 20 17;
+    --accent-rgb: 217 118 47;
+
+    --accent: #d9762f; /* « flamme » */
+    --accent-on-ink: #a94c14; /* a solid button is light ink here */
+
+    --scrim-rgb: 0 0 0;
+    --on-scrim: #ede6d8;
+    --on-scrim-accent: #d9762f;
+
+    --dot: rgb(var(--ink-rgb) / 0.1);
+    --tape: rgb(42 37 31 / 0.9);
+  }
+}
+
+:root[data-theme='dark'] {
+  --paper: #0d0c0b;
+  --surface: #161411;
+  --hatch-a: #141210;
+  --hatch-b: #0b0a09;
+  --land: #1f1b17;
+  --sea: #0f100e;
+
+  --ink: #ede6d8;
+  --ink-body: #d3ccbf;
+  --ink-lede: #c4bdb0;
+  --ink-soft: #a9a296;
+  --muted: #8f887c; /* ≈ 5.5:1 on the night */
+
+  --ink-rgb: 237 230 216;
+  --paper-rgb: 13 12 11;
+  --surface-rgb: 22 20 17;
+  --accent-rgb: 217 118 47;
+
+  --accent: #d9762f; /* « flamme » */
+  --accent-on-ink: #a94c14; /* a solid button is light ink here */
+
+  --scrim-rgb: 0 0 0;
+  --on-scrim: #ede6d8;
+  --on-scrim-accent: #d9762f;
+
+  --dot: rgb(var(--ink-rgb) / 0.1);
+  --tape: rgb(42 37 31 / 0.9);
+
+  color-scheme: dark;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+@media (max-width: 900px) {
+  :root {
+    --gutter: 22px;
+  }
+}
